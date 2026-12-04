@@ -1,9 +1,12 @@
 using System;
 using System.Threading;
+using System.Diagnostics;
 
 class Program
 {
     private static bool loopSong;
+    private const int SongDurationMs = 25000;
+    private const int NoteDurationMs = 350;
 
     private static readonly (string Name, int[] Notes)[] Songs =
     {
@@ -53,11 +56,15 @@ class Program
     {
         Console.WriteLine($"\nPlaying: {song.Name}");
         Console.WriteLine("Press Q to stop.");
+        var stopwatch = Stopwatch.StartNew();
 
         do
         {
             foreach (int note in song.Notes)
             {
+                if (stopwatch.ElapsedMilliseconds >= SongDurationMs)
+                    return;
+
                 if (Console.KeyAvailable &&
                     Console.ReadKey(intercept: true).Key == ConsoleKey.Q)
                 {
@@ -65,10 +72,10 @@ class Program
                 }
 
                 if (note == 0)
-                    Thread.Sleep(350);
+                    Thread.Sleep(NoteDurationMs);
                 else
-                    Console.Beep(note, 350);
+                    Console.Beep(note, NoteDurationMs);
             }
-        } while (loopSong);
+        } while (loopSong || stopwatch.ElapsedMilliseconds < SongDurationMs);
     }
 }
